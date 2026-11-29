@@ -35,7 +35,7 @@ export default function PublicLayout({ children }) {
     },[cartItems])
     return (
         <>
-            <Banner />
+            {/* <Banner /> */}
             <Navbar />
             {children}
             <Footer />

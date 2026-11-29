@@ -14,9 +14,7 @@ const Footer = () => {
         {
             title: "PRODUCTS",
             links: [
-                { text: "Graduation caps", path: '/', icon: null },
-                { text: "diplomas", path: '/', icon: null },
-                { text: "campus ceremony photos", path: '/', icon: null },
+                { text: "Shop Tickets", path: '/shop', icon: null }
             ]
         },
         {
@@ -31,9 +29,9 @@ const Footer = () => {
         {
             title: "CONTACT",
             links: [
-                { text: "+1-212-456-7890", path: '/', icon: MailIcon },
-                { text: "contact@example.com", path: '/', icon: PhoneIcon },
-                { text: "794 Francisco, 94102", path: '/', icon: MapPinIcon }
+                // { text: "+1 (305) 348-2000", path: '/', icon: PhoneIcon },
+                { text: "developerthierry@gmail.com", path: '/', icon: MailIcon },
+                { text: "Miami, FL 33199", path: '/', icon: MapPinIcon }
             ]
         }
     ];
