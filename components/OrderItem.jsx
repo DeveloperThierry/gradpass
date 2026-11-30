@@ -6,12 +6,12 @@ import Rating from "./Rating";
 import { useState } from "react";
 import RatingModal from "./RatingModal";
 
-const OrderItem = ({ order }) => {
+const OrderItem = ({ order, handleCancel }) => {
   const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || "$";
   const [ratingModal, setRatingModal] = useState(null);
 
   const { ratings } = useSelector((state) => state.rating);
-
+  
   return (
     <>
       <tr className="text-sm">
@@ -110,8 +110,12 @@ const OrderItem = ({ order }) => {
           >
             <DotIcon size={10} className="scale-250" />
             {order.status.split("_").join(" ").toLowerCase()}
+
           </div>
         </td>
+            <td>
+            {order.status === 'ORDER_PLACED' && <button onClick={() => handleCancel(order.id)} className="px-8 py-2 bg-red-500 hover:bg-red-600 transition text-white rounded-full">Cancel Order</button>}
+            </td>
       </tr>
       {/* Mobile */}
       <tr className="md:hidden">
@@ -130,6 +134,7 @@ const OrderItem = ({ order }) => {
               {order.status.replace(/_/g, " ").toLowerCase()}
             </span>
           </div>
+          
         </td>
       </tr>
       <tr>
@@ -137,6 +142,7 @@ const OrderItem = ({ order }) => {
           <div className="border-b border-slate-300 w-6/7 mx-auto" />
         </td>
       </tr>
+      
     </>
   );
 };

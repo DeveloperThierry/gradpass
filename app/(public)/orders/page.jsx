@@ -15,19 +15,31 @@ export default function Orders() {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true)
     const router = useRouter()
-    useEffect(() => {
-        const fetchOrders = async () => {
-            try {
-                const token = await getToken()
-                const {data} = await axios.get('/api/orders', {headers:{
-                    Authorization:`Bearer ${token}`
-                }})
-                setOrders(data.orders)
-                setLoading(false)
-            } catch (error) {
-                toast.error(error?.response?.data?.error || error.message)
-            }
+    const handleCancel = async (orderId) => {
+        try {
+            const token = await getToken()
+            const {data} = await axios.post('/api/orders/cancel', {orderId:orderId}, {headers:{
+                Authorization:`Bearer ${token}`
+            }})
+            toast.success(data.message)
+            await fetchOrders()
+        } catch (error) {
+            toast.error(error?.response?.data?.error || error.message)
         }
+    }
+    const fetchOrders = async () => {
+        try {
+            const token = await getToken()
+            const {data} = await axios.get('/api/orders', {headers:{
+                Authorization:`Bearer ${token}`
+            }})
+            setOrders(data.orders)
+            setLoading(false)
+        } catch (error) {
+            toast.error(error?.response?.data?.error || error.message)
+        }
+    }
+    useEffect(() => {
         if(isLoaded){
             if(user){
                 fetchOrders()
@@ -59,7 +71,7 @@ export default function Orders() {
                             </thead>
                             <tbody>
                                 {orders.map((order) => (
-                                    <OrderItem order={order} key={order.id} />
+                                    <OrderItem order={order} handleCancel={handleCancel} key={order.id} />
                                 ))}
                             </tbody>
                         </table>
