@@ -45,10 +45,10 @@ const OrderSummary = ({ totalPrice, items }) => {
         e.preventDefault();
         try {
             if(!user)return toast('Please login to place an order')
-            if(!selectedAddress)return toast('Please select an address')
+            // if(!selectedAddress)return toast('Please select an address')
             const token = await getToken()
             const orderData = {
-                addressId:selectedAddress.id,
+                // addressId:selectedAddress.id,
                 items,
                 paymentMethod
             }
@@ -88,7 +88,7 @@ const OrderSummary = ({ totalPrice, items }) => {
                 <input type="radio" id="STRIPE" name='payment' onChange={() => setPaymentMethod('STRIPE')} checked={paymentMethod === 'STRIPE'} className='accent-gray-500' />
                 <label htmlFor="STRIPE" className='cursor-pointer'>Stripe Payment</label>
             </div> */}
-            <div className='my-4 py-4 border-y border-slate-200 text-slate-400'>
+            {/* <div className='my-4 py-4 border-y border-slate-200 text-slate-400'>
                 <p>Campus Meetup Location</p>
                 {
                     selectedAddress ? (
@@ -114,7 +114,7 @@ const OrderSummary = ({ totalPrice, items }) => {
                         </div>
                     )
                 }
-            </div>
+            </div> */}
             <div className='pb-4 border-b border-slate-200'>
                 <div className='flex justify-between'>
                     <div className='flex flex-col gap-1 text-slate-400'>

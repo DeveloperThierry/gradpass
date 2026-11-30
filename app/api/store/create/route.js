@@ -14,10 +14,15 @@ export async function POST(request){
         const description = formData.get("description")
         const email = formData.get("email")
         const contact = formData.get("contact")
-        const address = formData.get("address")
-        const image = formData.getAll("image")
+        // const address = formData.get("address")
+        const addressId = formData.get("addressId")
+        const image = formData.get("image")
+        // const image = formData.getAll("image")
 
-        if(!username || !email || !contact || !name || !address || !image){
+        // if(!username || !email || !contact || !name || !address || !image){
+        //     return NextResponse.json({error:"missing store info"}, {status:400})
+        // }
+        if(!username || !email || !contact || !name || !image || !addressId){
             return NextResponse.json({error:"missing store info"}, {status:400})
         }
 
@@ -40,6 +45,14 @@ export async function POST(request){
             return NextResponse.json({error:"username already taken"}, {status:400})
         }
 
+        const address = await prisma.address.findFirst({
+            where:{
+                id: addressId,
+                userId
+            }
+        })
+        if(!address) return NextResponse.json({error:"address cannot be found "}, {status:404})
+        
         const buffer = Buffer.from(await image.arrayBuffer())
         const response = await imagekit.upload({
             file:buffer,
@@ -55,6 +68,9 @@ export async function POST(request){
             ]
         })
 
+
+        const formattedAddress = `${address.street}, ${address.city}, ${address.state}, ${address.zip}, ${address.country}`
+
         const newStore = await prisma.store.create({
             data:{
                 userId,
@@ -63,7 +79,7 @@ export async function POST(request){
                 username:username.toLowerCase(),
                 email,
                 contact,
-                address,
+                address: formattedAddress,
                 logo:optimizedImage
             }
         })

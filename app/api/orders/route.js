@@ -4,6 +4,7 @@ import { PaymentMethod } from "@prisma/client";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
+//handle order submit
 export async function POST(request) {
   try {
     const { userId, has } = getAuth(request);
@@ -11,12 +12,11 @@ export async function POST(request) {
       return NextResponse.json({ error: "not authorized" }, { status: 401 });
     }
 
-    const { addressId, items, couponCode, paymentMethod } =
+    const { items, couponCode, paymentMethod } =
       await request.json();
 
     //Check if all required fields are present
     if (
-      !addressId ||
       !paymentMethod ||
       !items ||
       !Array.isArray(items) ||
@@ -70,7 +70,9 @@ export async function POST(request) {
         if(!ordersByStore.has(storeId)){
             ordersByStore.set(storeId, [])
         }
-        ordersByStore.get(storeId).push({...item, price:product.price})
+        const store = await prisma.store.findUnique({ where: { id: storeId } });
+        const sellerAddress = await prisma.address.findFirst({ where: { userId: store.userId } });
+        ordersByStore.get(storeId).push({...item, price:product.price, addressId:sellerAddress.id})
     }
     let orderIds = []
     let fullAmount = 0
@@ -91,11 +93,12 @@ export async function POST(request) {
 
         fullAmount += parseFloat(total.toFixed(2))
 
+
         const order = await prisma.order.create({
             data:{
                 userId,
                 storeId,
-                addressId,
+                addressId: sellerItems[0].addressId,
                 total:parseFloat(total.toFixed(2)),
                 paymentMethod,
                 isCouponUsed: coupon ? true : false,
