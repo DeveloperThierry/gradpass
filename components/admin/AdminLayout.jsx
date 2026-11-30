@@ -18,7 +18,7 @@ const AdminLayout = ({ children }) => {
         try {
             const token = await getToken()
             const {data} = await axios.get('/api/admin/is-admin', {headers:{
-                Authorized: `Bearer ${token}`
+                Authorization: `Bearer ${token}`
             }})
             setIsAdmin(data.isAdmin)
         } catch (error) {
