@@ -86,10 +86,10 @@ export async function POST(request) {
         if(couponCode){
             total -= (total * coupon.discount) / 100
         }
-        if(!hasPlusPlan && !isShippingFeeAdded){
-            total += 5
-            isShippingFeeAdded = true
-        }
+        // if(!hasPlusPlan && !isShippingFeeAdded){
+        //     total += 5
+        //     isShippingFeeAdded = true
+        // }
 
         fullAmount += parseFloat(total.toFixed(2))
 
