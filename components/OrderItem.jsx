@@ -114,7 +114,7 @@ const OrderItem = ({ order, handleCancel }) => {
           </div>
         </td>
             <td>
-            {order.status === 'ORDER_PLACED' && <button onClick={() => handleCancel(order.id)} className="px-8 py-2 bg-red-500 hover:bg-red-600 transition text-white rounded-full">Cancel Order</button>}
+            {order.status === 'ORDER_PLACED' && <button onClick={() => handleCancel(order.id)} className="px-8 py-2 bg-red-200 hover:bg-red-300 transition text-white rounded-full">Cancel Order</button>}
             </td>
       </tr>
       {/* Mobile */}
