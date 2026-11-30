@@ -66,6 +66,8 @@ export async function POST(request) {
 
     for(const item of items){
         const product = await prisma.product.findUnique({where:{id:item.id}})
+        const claimed = await prisma.product.updateMany({where:{id:product.id, inStock:true}, data:{inStock:false}})
+        if(claimed.count === 0) throw new Error(`Ticket unavailable: ${product.name}`)
         const storeId = product.storeId
         if(!ordersByStore.has(storeId)){
             ordersByStore.set(storeId, [])
