@@ -6,7 +6,7 @@ import { deleteItemFromCart } from "@/lib/features/cart/cartSlice";
 import { fetchProducts } from "@/lib/features/product/productSlice";
 import { Trash2Icon } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 export default function Cart() {
@@ -18,35 +18,31 @@ export default function Cart() {
 
     const dispatch = useDispatch();
 
-    const [cartArray, setCartArray] = useState([]);
-    const [totalPrice, setTotalPrice] = useState(0);
-
-    const createCartArray = () => {
-        setTotalPrice(0);
-        const cartArray = [];
-        for (const [key, value] of Object.entries(cartItems)) {
-            const product = products.find(product => product.id === key);
-            if (product) {
-                cartArray.push({
-                    ...product,
-                    quantity: value,
-                });
-                setTotalPrice(prev => prev + product.price * value);
-            }
-        }
-        setCartArray(cartArray);
-        dispatch(fetchProducts())
-    }
+    useEffect(() => {
+        dispatch(fetchProducts());
+      }, [dispatch]);
+      
+      const cartArray = useMemo(
+        () =>
+          Object.entries(cartItems)
+            .map(([id, quantity]) => {
+              const product = products.find((product) => product.id === id);
+              return product ? { ...product, quantity } : null;
+            })
+            .filter(Boolean),
+        [cartItems, products]
+      );
+      
+      const totalPrice = useMemo(
+        () => cartArray.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        [cartArray]
+      );
 
     const handleDeleteItemFromCart = (productId) => {
         dispatch(deleteItemFromCart({ productId }))
     }
 
-    useEffect(() => {
-        if (products.length > 0) {
-            createCartArray();
-        }
-    }, [cartItems, products]);
+    
 
     return cartArray.length > 0 ? (
         <div className="min-h-screen mx-6 text-slate-800">
