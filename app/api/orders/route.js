@@ -30,8 +30,21 @@ export async function POST(request) {
 
     if (items.some(i => i.quantity !== 1)) return NextResponse.json({ error: 'Quantity must be exactly 1' }, { status: 400 });
 
+    // Limit 5 tickets per user
+    const existingItems = await prisma.orderItem.count({
+      where: { order: { userId } },
+    });
+    
+    if (existingItems + items.length > 5) {
+      return NextResponse.json(
+        { error: "LIMIT EXCEEDED: Only 5 tickets allowed" },
+        { status: 400 }
+      );
+    }
+    //Temporarily disabled stripe payment
+    if(paymentMethod === 'STRIPE') return NextResponse.json({ error: 'Stripe payments temporarily disabled' }, { status: 400 })
     let coupon = null;
-
+    
     if (couponCode) {
       coupon = await prisma.coupon.findUnique({
         where: { code: couponCode },
@@ -40,7 +53,7 @@ export async function POST(request) {
       if (!coupon) {
           return NextResponse.json({ error: "Coupon not found" }, { status: 404 });
         }
-    }
+      }
     //check if coupon is applicable for new user
     if (couponCode && coupon.forNewUser) {
       const userorders = await prisma.order.findMany({ where: { userId } });
@@ -68,9 +81,12 @@ export async function POST(request) {
 
     for(const item of items){
         const product = await prisma.product.findUnique({where:{id:item.id}})
-        const claimed = await prisma.product.findMany({where:{id:product.id, inStock:true} })
-        // const claimed = await prisma.product.updateMany({where:{id:product.id, inStock:true}, data:{inStock:false}})
-        if(claimed.count === 0) throw new Error(`Ticket unavailable: ${product.name}`)
+        if (!product || !product.inStock) {
+            return NextResponse.json(
+              { error: "Ticket unavailable" },
+              { status: 409 }
+            );
+          }
         const storeId = product.storeId
         if(!ordersByStore.has(storeId)){
             ordersByStore.set(storeId, [])
@@ -81,7 +97,11 @@ export async function POST(request) {
     }
     let orderIds = []
     let fullAmount = 0
-
+    const pastOrders = await prisma.order.findMany({where:{userId}})
+    const orderCount = pastOrders.count = ordersByStore.entries().length
+    if(orderCount >= 5) return NextResponse.json(
+      { error: "LIMIT EXCEEDED: Only 5 Tickets Allowed" },
+      { status: 400 })
     let isShippingFeeAdded = false
 
     // Create orders for each seller
@@ -119,7 +139,6 @@ export async function POST(request) {
         })
         orderIds.push(order.id)
     }
-    if(paymentMethod === 'STRIPE') return NextResponse.json({ error: 'Stripe payments temporarily disabled' }, { status: 400 })
     // if(paymentMethod === "STRIPE"){
     //   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
     //   const origin = await request.headers.get('origin')
@@ -173,6 +192,11 @@ export async function POST(request) {
 export async function GET(request){
     try {
         const {userId, has} = getAuth(request)
+
+        if (!userId) {
+          return NextResponse.json({ error: "not authorized" }, { status: 401 });
+        }
+
         const orders = await prisma.order.findMany({
             where:{userId, OR:[
                 {paymentMethod:PaymentMethod.COD},
@@ -187,6 +211,6 @@ export async function GET(request){
         return NextResponse.json({orders})
     } catch (error){
         console.error(error)
-        return NextResponse.json({error:error.meessage}, {status:400})
+        return NextResponse.json({error:error.message}, {status:400})
     }
 }

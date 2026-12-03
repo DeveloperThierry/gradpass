@@ -102,7 +102,7 @@ export default function StoreOrders() {
                                         >
                                             <option value="ORDER_PLACED">Pending Confirmation</option>
                                             <option value="PROCESSING">Meetup Scheduled</option>
-                                            <option value="SHIPPED">Reserved for Meetup</option>
+                                            {/* <option value="SHIPPED">Reserved for Meetup</option> */}
                                             <option value="DELIVERED">Ticket Transferred</option>
                                         </select>
                                     </td>
