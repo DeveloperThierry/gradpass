@@ -8,6 +8,9 @@ import { NextResponse } from "next/server";
 export async function POST(request){
     try {
         const {userId} = getAuth(request)
+         if(!userId) {
+            return NextResponse.json({error:'Unauthorized'}, {status:401})
+        }
         const storeId = await authSeller(userId)
         if(!storeId) return NextResponse.json({error:"Not authorized"}, {status:401})
         // Get the data from the form
@@ -65,6 +68,9 @@ export async function POST(request){
 export async function GET(request){
     try {
         const {userId} = getAuth(request)
+         if(!userId) {
+            return NextResponse.json({error:'Unauthorized'}, {status:401})
+        }
         const storeId = await authSeller(userId)
         if(!storeId) return NextResponse.json({error:'not authorized'}, {status:401})
         const products = await prisma.product.findMany({where:{storeId}})

@@ -5,6 +5,9 @@ import { NextResponse } from "next/server";
 export async function POST(request){
     try {
         const {userId} = getAuth(request)
+        if(!userId) {
+            return NextResponse.json({error:'Unauthorized'}, {status:401})
+        }
         const {cart} = await request.json()
         //Save the cart to the user object
         await prisma.user.update({
@@ -23,6 +26,9 @@ export async function POST(request){
 export async function GET(request){
     try {
         const {userId} = getAuth(request)
+        if(!userId) {
+            return NextResponse.json({error:'Unauthorized'}, {status:401})
+        }
         //Save the cart to the user object
         const user = await prisma.user.findUnique({
             where:{id:userId}

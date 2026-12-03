@@ -7,6 +7,9 @@ import { NextResponse } from "next/server";
 export async function POST(request){
     try {
         const {userId} = getAuth(request)
+        if(!userId) {
+            return NextResponse.json({error:'Unauthorized'}, {status:401})
+        }
         // Get the data from the form
         const formData = await request.formData()
         const name = formData.get("name")

@@ -6,6 +6,9 @@ import { NextResponse } from "next/server"
 export async function POST(request){
     try {
         const {userId} = getAuth(request)
+        if(!userId) {
+            return NextResponse.json({error:'Unauthorized'}, {status:401})
+        }
         const {address} = await request.json()
         address.userId=userId
         //Save the cart to the user object
@@ -24,6 +27,9 @@ export async function POST(request){
 export async function GET(request){
     try {
         const {userId} = getAuth(request)
+         if(!userId) {
+            return NextResponse.json({error:'Unauthorized'}, {status:401})
+        }
         const addresses = await prisma.address.findMany({
             where:{userId}
         })

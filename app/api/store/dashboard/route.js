@@ -8,8 +8,13 @@ import { NextResponse } from "next/server"
 export async function GET(request){
     try {
         const {userId} = getAuth(request)
+        if(!userId) {
+            return NextResponse.json({error:'Unauthorized'}, {status:401})
+        }
         const storeId = await authSeller(userId)
-
+         if(!storeId) {
+            return NextResponse.json({error:'Unauthorized'}, {status:401})
+        }
         //Get all orders for seller
         const orders = await prisma.order.findMany({where:{storeId}})
 

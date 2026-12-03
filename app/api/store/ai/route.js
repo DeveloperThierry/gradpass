@@ -55,6 +55,9 @@ Rules:
 export async function POST(request) {
   try {
     const { userId } = getAuth(request);
+    if(!userId) {
+      return NextResponse.json({error:'Unauthorized'}, {status:401})
+  }
     const isSeller = await authSeller(userId);
     if (!isSeller)
       return NextResponse.json({ error: "not authorized" }, { status: 401 });
