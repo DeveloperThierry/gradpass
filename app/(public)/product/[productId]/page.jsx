@@ -10,7 +10,7 @@ export default function Product() {
     const { productId } = useParams();
     const [product, setProduct] = useState();
     const products = useSelector(state => state.product.list);
-
+    
     const fetchProduct = async () => {
         const product = products.find((product) => product.id === productId);
         setProduct(product);
@@ -23,7 +23,7 @@ export default function Product() {
         scrollTo(0, 0)
     }, [productId,products]);
 
-    return (
+    return product ? (
         <div className="mx-6">
             <div className="max-w-7xl mx-auto">
 
@@ -39,5 +39,7 @@ export default function Product() {
                 {product && (<ProductDescription product={product} />)}
             </div>
         </div>
-    );
+    ):(<div className="min-h-[80vh] mx-6 flex items-center justify-center text-slate-400">
+    <h1 className="text-2xl sm:text-4xl font-semibold">Product Unavailable for purchase</h1>
+</div>);
 }

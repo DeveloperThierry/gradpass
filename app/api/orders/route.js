@@ -28,6 +28,8 @@ export async function POST(request) {
       );
     }
 
+    if (items.some(i => i.quantity !== 1)) return NextResponse.json({ error: 'Quantity must be exactly 1' }, { status: 400 });
+
     let coupon = null;
 
     if (couponCode) {
@@ -66,7 +68,8 @@ export async function POST(request) {
 
     for(const item of items){
         const product = await prisma.product.findUnique({where:{id:item.id}})
-        const claimed = await prisma.product.updateMany({where:{id:product.id, inStock:true}, data:{inStock:false}})
+        const claimed = await prisma.product.findMany({where:{id:product.id, inStock:true} })
+        // const claimed = await prisma.product.updateMany({where:{id:product.id, inStock:true}, data:{inStock:false}})
         if(claimed.count === 0) throw new Error(`Ticket unavailable: ${product.name}`)
         const storeId = product.storeId
         if(!ordersByStore.has(storeId)){
@@ -116,34 +119,42 @@ export async function POST(request) {
         })
         orderIds.push(order.id)
     }
+    if(paymentMethod === 'STRIPE') return NextResponse.json({ error: 'Stripe payments temporarily disabled' }, { status: 400 })
+    // if(paymentMethod === "STRIPE"){
+    //   const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+    //   const origin = await request.headers.get('origin')
 
-    if(paymentMethod === "STRIPE"){
-      const stripe = Stripe(process.env.STRIPE_SECRET_KEY)
-      const origin = await request.headers.get('origin')
+    //   const session = await stripe.checkout.sessions.create({
+    //     // payment_method_types:['card'],
+    //     line_items:[{
+    //       price_data:{
+    //         currency:'usd',
+    //         product_data:{
+    //           name:'Order'
+    //         },unit_amount:Math.round(fullAmount * 100)
+    //       },
+    //       quantity:1
+    //     }],
+    //     expires_at:Math.floor(Date.now() / 1000) + 30 * 60, //current time + 30 minutes
+    //     mode:'payment',
+    //     success_url:`${origin}/loading?nextUrl=orders`,
+    //     cancel_url:`${origin}/cart`,
+    //     metadata:{
+    //       orderIds: orderIds.join(','),
+    //       userId,
+    //       appId:'gradpass'
+    //     }
+    //   })
+    //   return NextResponse.json({session})
+    // }
 
-      const session = await stripe.checkout.sessions.create({
-        payment_method_types:['card'],
-        line_items:[{
-          price_data:{
-            currency:'usd',
-            product_data:{
-              name:'Order'
-            },unit_amount:Math.round(fullAmount * 100)
-          },
-          quantity:1
-        }],
-        expires_at:Math.floor(Date.now() / 1000) + 30 * 60, //current time + 30 minutes
-        mode:'payment',
-        success_url:`${origin}/loading?nextUrl=orders`,
-        cancel_url:`${origin}/cart`,
-        metadata:{
-          orderIds: orderIds.join(','),
-          userId,
-          appId:'gradpass'
-        }
-      })
-      return NextResponse.json({session})
-    }
+    //ticket unavailable
+    await prisma.product.updateMany({
+      where: { id: { in: items.map(i => i.id) }, inStock: true },
+      data: { inStock: false }
+    });
+
+
     //clear cart
     await prisma.user.update({
         where:{id:userId},
