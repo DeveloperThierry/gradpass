@@ -41,6 +41,15 @@ export async function POST(request) {
         { status: 400 }
       );
     }
+
+    // Reject duplicate IDs in one request.
+    const productIds = items.map((item) => item.id);
+    if (new Set(productIds).size !== productIds.length) {
+      return NextResponse.json(
+        { error: "Duplicate tickets in order" },
+        { status: 400 }
+      );
+    }
     //Temporarily disabled stripe payment
     if(paymentMethod === 'STRIPE') return NextResponse.json({ error: 'Stripe payments temporarily disabled' }, { status: 400 })
     let coupon = null;
