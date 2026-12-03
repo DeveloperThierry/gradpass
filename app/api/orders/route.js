@@ -103,6 +103,9 @@ export async function POST(request) {
             // );
             throw new Error("TICKET_UNAVAILABLE")
           }
+          if (product.store.userId === userId) {
+            throw new Error("CANNOT_BUY_OWN_LISTING");
+          }
           const storeId = product.storeId
           if(!ordersByStore.has(storeId)){
             ordersByStore.set(storeId, [])
@@ -201,6 +204,12 @@ export async function POST(request) {
   } catch (error) {
     if (error.message === "TICKET_UNAVAILABLE") {
       return NextResponse.json({ error: "Ticket unavailable" }, { status: 409 });
+    }
+    if (error.message === "CANNOT_BUY_OWN_LISTING") {
+      return NextResponse.json(
+        { error: "You can't reserve your own ticket" },
+        { status: 403 }
+      );
     }
   
     if (error.message === "TICKET_LIMIT_EXCEEDED") {
