@@ -1,3 +1,5 @@
+![Thumbnail](public/images/gradpass.png)
+
 <div align="center">
   <h1>GradPass</h1>
   <p>
