@@ -95,7 +95,7 @@ export async function POST(request) {
         const ordersByStore = new Map()
         
         for(const item of items){
-          const product = await tx.product.findUnique({where:{id:item.id}})
+          const product = await tx.product.findUnique({where:{id:item.id}, include: { store: true }})
           if (!product || !product.inStock) {
             // return NextResponse.json(
             //   { error: "Ticket unavailable" },
