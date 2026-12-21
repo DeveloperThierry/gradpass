@@ -1,5 +1,7 @@
 ![Thumbnail](public/images/gradpass.png)
-
+<!-- [![Thumbnail](public/images/gradpass.png)](https://youtu.be/pMH7lZ5k_3k) -->
+[![Watch the Video](https://img.youtube.com/vi/pMH7lZ5k_3k/maxresdefault.jpg)](https://youtu.be/pMH7lZ5k_3k)
+### [Watch this video on Youtube](https://youtu.be/pMH7lZ5k_3k)
 <div align="center">
   <h1>GradPass</h1>
   <p>
